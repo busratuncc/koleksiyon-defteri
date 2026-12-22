@@ -18,7 +18,7 @@ Gerekenler: Node.js 20+ ve passkey destekleyen güncel bir tarayıcı. Geliştir
 - Hassas işlemler için passkey yeniden doğrulaması beş dakikalık kısa bir yetki verir.
 - İki adımlı doğrulama TOTP kullanır. TOTP tohumu AES-256-GCM ile şifrelenir; 32 baytlık `TOTP_ENCRYPTION_KEY` gerekir.
 - Kurtarma kodları tek kullanımlık ve hash’lenmiş saklanır. Kurtarma sırasında diğer oturumlar iptal edilir. Kurtarma kodlarını uygulama dışında güvenli bir yerde saklayın.
-- Gerçek dağıtımda HTTPS, gizli anahtar yönetimi, rate limit, yedekleme ve izleme ekleyin; `.env` dosyasını Git’e eklemeyin.
+- API’de giriş, kayıt, TOTP ve kurtarma istekleri için süreç başına deneme sınırları uygulanır. Gerçek dağıtımda bunu paylaşılan depolu rate-limit çözümüyle tamamlayın; ayrıca HTTPS, gizli anahtar yönetimi, yedekleme ve izleme kurun. `.env` dosyasını Git’e eklemeyin.
 - Yerel geliştirme veritabanı `.pglite/` klasöründe tutulur; PostgreSQL uyumlu gömülü motordur. Gerçek PostgreSQL bağlantısı `DATABASE_URL` ayarlanırsa kullanılır.
 
 ## API özeti
