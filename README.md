@@ -23,7 +23,7 @@ Gerekenler: Node.js 20+ ve passkey destekleyen güncel bir tarayıcı. Geliştir
 
 ## API özeti
 
-`POST /api/auth/register/options`, `POST /api/auth/register/verify`, `POST /api/auth/login/options`, `POST /api/auth/login/verify`, `POST /api/auth/totp/verify`, `POST /api/auth/step-up/options`, `POST /api/auth/step-up/verify`, `GET /api/sessions`, `DELETE /api/sessions/:tokenHash`, `POST /api/security/passkeys/options`, `POST /api/security/totp/setup`, `POST /api/security/totp/enable`, `POST /api/security/totp/disable`, `POST /api/security/recovery-codes`, `POST /api/auth/recover`, `GET/POST /api/collections`, `GET /api/export`.
+`POST /api/auth/register/options`, `POST /api/auth/register/verify`, `POST /api/auth/login/options`, `POST /api/auth/login/verify`, `POST /api/auth/totp/verify`, `POST /api/auth/step-up/options`, `POST /api/auth/step-up/verify`, `GET /api/sessions`, `DELETE /api/sessions/:tokenHash`, `POST /api/security/passkeys/options`, `DELETE /api/security/passkeys/:id`, `POST /api/security/totp/setup`, `POST /api/security/totp/enable`, `POST /api/security/totp/disable`, `POST /api/security/recovery-codes`, `POST /api/auth/recover`, `GET/POST/PATCH/DELETE /api/collections`, `GET /api/export`.
 
 ## Geliştirme sınırı
 
