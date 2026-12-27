@@ -36,8 +36,9 @@ CREATE TABLE IF NOT EXISTS collections (
 );
 CREATE TABLE IF NOT EXISTS items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), collection_id uuid NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
-  title text NOT NULL, maker text NOT NULL DEFAULT '', acquired text, condition text NOT NULL DEFAULT '', note text NOT NULL DEFAULT '',
+  title text NOT NULL, maker text NOT NULL DEFAULT '', acquired text, condition text NOT NULL DEFAULT '', note text NOT NULL DEFAULT '', favorite boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE items ADD COLUMN IF NOT EXISTS favorite boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS sessions_user_active_idx ON sessions(user_id) WHERE revoked_at IS NULL;
 CREATE INDEX IF NOT EXISTS collections_user_idx ON collections(user_id);
