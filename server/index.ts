@@ -3,6 +3,8 @@ import express from 'express';
 import { Pool } from 'pg';
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { randomBytes, createHash, createCipheriv, createDecipheriv } from 'node:crypto';
 import * as OTPAuth from 'otpauth';
 import { z } from 'zod';
@@ -119,5 +121,6 @@ app.delete('/api/items/:id',auth,stepUp,async(req,res)=>{const s=sessionUser(req
 app.patch('/api/collections/:id',auth,stepUp,async(req,res)=>{const p=z.object({title:z.string().trim().min(1).max(100),category:z.string().trim().min(1).max(60),description:z.string().max(500).default(''),color:z.enum(['sage','clay','blue','gold'])}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'Koleksiyon bilgilerini kontrol edin.'});const s=sessionUser(req),q=await pool.query('UPDATE collections SET title=$1,category=$2,description=$3,color=$4 WHERE id=$5 AND user_id=$6 RETURNING *',[p.data.title,p.data.category,p.data.description,p.data.color,req.params.id,s.user_id]);if(!q.rowCount)return res.status(404).json({error:'Koleksiyon bulunamadı.'});res.json({collection:q.rows[0]});});
 app.delete('/api/collections/:id',auth,stepUp,async(req,res)=>{const s=sessionUser(req),q=await pool.query('DELETE FROM collections WHERE id=$1 AND user_id=$2 RETURNING id',[req.params.id,s.user_id]);if(!q.rowCount)return res.status(404).json({error:'Koleksiyon bulunamadı.'});res.json({ok:true});});
 app.patch('/api/items/:id',auth,stepUp,async(req,res)=>{const p=z.object({title:z.string().trim().min(1).max(120),maker:z.string().max(100).default(''),acquired:z.string().max(40).optional(),condition:z.string().max(80).default(''),note:z.string().max(1000).default('')}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'Parça bilgilerini kontrol edin.'});const s=sessionUser(req),q=await pool.query('UPDATE items i SET title=$1,maker=$2,acquired=$3,condition=$4,note=$5 FROM collections c WHERE i.collection_id=c.id AND c.user_id=$6 AND i.id=$7 RETURNING i.*',[p.data.title,p.data.maker,p.data.acquired||null,p.data.condition,p.data.note,s.user_id,req.params.id]);if(!q.rowCount)return res.status(404).json({error:'Parça bulunamadı.'});res.json({item:q.rows[0]});});
+if(isProd){const clientDir=join(dirname(fileURLToPath(import.meta.url)),'..','dist');app.use(express.static(clientDir,{index:false}));app.use((req,res,next)=>{if(req.method==='GET'&&!req.path.startsWith('/api/'))return res.sendFile(join(clientDir,'index.html'),err=>{if(err)next(err)});next()})}
 app.use((err:any,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{console.error(err);res.status(500).json({error:'Sunucuda beklenmeyen bir hata oluştu.'});});
-const port=Number(process.env.PORT||4000); app.listen(port,'127.0.0.1',()=>console.log(`Koleksiyon Defteri API listening on ${port}`));
+const port=Number(process.env.PORT||4000),host=process.env.HOST||(isProd?'0.0.0.0':'127.0.0.1'); app.listen(port,host,()=>console.log(`Koleksiyon Defteri listening on ${host}:${port}`));

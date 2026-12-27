@@ -3,4 +3,5 @@ dist/
 *.tsbuildinfo
 .env
 .pglite/
+postgres-data/
 *.log

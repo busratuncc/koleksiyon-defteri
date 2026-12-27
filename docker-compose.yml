@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: koleksiyon_defteri
+      POSTGRES_USER: koleksiyon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-koleksiyon-local-password}
+    volumes:
+      - koleksiyon_pgdata:/var/lib/postgresql/data
+      - ./server/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U koleksiyon -d koleksiyon_defteri"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5185
+      HOST: 0.0.0.0
+      RP_ID: localhost
+      RP_NAME: Koleksiyon Defteri
+      ORIGIN: http://localhost:5185
+      DATABASE_URL: postgres://koleksiyon:${POSTGRES_PASSWORD:-koleksiyon-local-password}@db:5432/koleksiyon_defteri
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-local-compose-only-change-before-deploy-123456789}
+    ports:
+      - "127.0.0.1:5185:5185"
+
+volumes:
+  koleksiyon_pgdata:

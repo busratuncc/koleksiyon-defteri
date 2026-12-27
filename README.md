@@ -10,6 +10,12 @@ Gerekenler: Node.js 20+ ve passkey destekleyen güncel bir tarayıcı. Geliştir
 2. `npm install` ve `npm run dev` komutlarını çalıştırın.
 3. Uygulamayı `http://localhost:5185` adresinde açın.
 
+### Üretim sunucusu
+
+`npm run build` komutundan sonra `NODE_ENV=production` ile `npm start` çalıştırıldığında Express, `dist/` içindeki React uygulamasını da sunar. PostgreSQL şemasını önce `server/schema.sql` dosyasından oluşturun ve `DATABASE_URL` ile güçlü `TOTP_ENCRYPTION_KEY` verin.
+
+Docker Desktop kuruluysa gerçek PostgreSQL’li yerel dağıtımı `docker compose up --build` ile başlatabilirsiniz. Uygulama `http://localhost:5185` adresinde açılır. Bu portta çalışan geliştirme sunucusunu önce durdurun. Compose veritabanı ilk açılışında şemayı yükler.
+
 ## Güvenlik tasarımı
 
 - Parola tutulmaz. WebAuthn challenge, origin ve RP ID doğrulaması `@simplewebauthn/server` ile yapılır; hesap, challenge, oturum, ikinci faktör ve kurtarma politikası uygulamaya aittir.
@@ -25,6 +31,6 @@ Gerekenler: Node.js 20+ ve passkey destekleyen güncel bir tarayıcı. Geliştir
 
 `POST /api/auth/register/options`, `POST /api/auth/register/verify`, `POST /api/auth/login/options`, `POST /api/auth/login/verify`, `POST /api/auth/totp/verify`, `POST /api/auth/step-up/options`, `POST /api/auth/step-up/verify`, `GET /api/sessions`, `DELETE /api/sessions/:tokenHash`, `POST /api/security/passkeys/options`, `DELETE /api/security/passkeys/:id`, `POST /api/security/totp/setup`, `POST /api/security/totp/enable`, `POST /api/security/totp/disable`, `POST /api/security/recovery-codes`, `POST /api/auth/recover`, `GET/POST/PATCH/DELETE /api/collections`, `GET /api/export`.
 
-## Geliştirme sınırı
+## Geliştirme notları
 
-Bu, ders projesi için çalışan bir başlangıç uygulamasıdır. İstek sıklığı sınırlama, e-posta doğrulaması, audit log ve tam otomatik testler dağıtım öncesi tamamlanmalıdır. Kullanıcı e-postası hesap adı olarak kullanılır; e-posta gönderimi bu kapsamda yoktur.
+Uygulama süreç başına giriş deneme sınırı uygular. Çok sunuculu dağıtımda paylaşılan depolu bir rate-limit çözümü kullanın. E-posta doğrulaması ve audit log bu kapsamda yoktur. Kullanıcı e-postası hesap adı olarak kullanılır ve uygulama e-posta göndermez.
